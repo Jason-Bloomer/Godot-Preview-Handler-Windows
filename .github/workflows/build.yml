@@ -1,0 +1,74 @@
+name: Build & Package Godot Preview Handler
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (.NET 8)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore GodotPreviewHandler.sln
+
+      - name: Build Preview Handler & Tester (Release x64)
+        run: dotnet build GodotPreviewHandler.sln -c Release -p:Platform=x64 --no-restore
+
+      - name: Assemble Release Package
+        shell: pwsh
+        run: |
+          $dist = "dist/GodotPreviewHandler-win-x64"
+          New-Item -ItemType Directory -Path "$dist/bin" -Force | Out-Null
+          New-Item -ItemType Directory -Path "$dist/tester" -Force | Out-Null
+          New-Item -ItemType Directory -Path "$dist/Samples" -Force | Out-Null
+
+          # Copy Preview Handler binaries (including comhost.dll & runtimeconfig.json)
+          Copy-Item "src/GodotPreviewHandler/bin/x64/Release/net8.0-windows/*" "$dist/bin/" -Recurse -Force
+
+          # Copy Standalone Tester binaries
+          Copy-Item "src/GodotPreviewTester/bin/x64/Release/net8.0-windows/*" "$dist/tester/" -Recurse -Force
+
+          # Copy Install/Uninstall scripts to root of package
+          Copy-Item "scripts/Install.ps1" "$dist/" -Force
+          Copy-Item "scripts/Uninstall.ps1" "$dist/" -Force
+          Copy-Item "scripts/Install.bat" "$dist/" -Force
+          Copy-Item "scripts/Uninstall.bat" "$dist/" -Force
+
+          # Copy Samples & Docs
+          Copy-Item "Samples/*" "$dist/Samples/" -Recurse -Force
+          Copy-Item "README.md" "$dist/" -Force
+          Copy-Item "LICENSE" "$dist/" -Force
+
+          # Create downloadable ZIP
+          Compress-Archive -Path "$dist/*" -DestinationPath "dist/GodotPreviewHandler-win-x64.zip" -Force
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GodotPreviewHandler-win-x64
+          path: dist/GodotPreviewHandler-win-x64.zip
+          retention-days: 30
+
+      - name: Create GitHub Release (on version tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/GodotPreviewHandler-win-x64.zip
+          generate_release_notes: true
