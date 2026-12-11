@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=3 format=3 uid="uid://f7weaponstats01"]
+
+[ext_resource type="Script" uid="uid://a9weaponstatscript" path="res://scripts/resources/weapon_stats.gd" id="1_wstat"]
+[ext_resource type="Texture2D" uid="uid://c3rifleicon" path="res://ui/icons/plasma_rifle_icon.png" id="2_icon"]
+
+[sub_resource type="Curve" id="Curve_falloff"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.25), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+script = ExtResource("1_wstat")
+weapon_name = "MK-IV Plasma Rifle"
+icon = ExtResource("2_icon")
+base_damage = 34.0
+fire_rate_rpm = 480
+magazine_size = 32
+damage_falloff = SubResource("Curve_falloff")

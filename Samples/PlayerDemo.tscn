@@ -1,0 +1,59 @@
+[gd_scene load_steps=6 format=3 uid="uid://c8k2player9demo"]
+
+[ext_resource type="Script" uid="uid://b1playerscript" path="res://scripts/player_controller.gd" id="1_pctrl"]
+[ext_resource type="PackedScene" uid="uid://d4weaponscene" path="res://scenes/weapons/plasma_rifle.tscn" id="2_rifle"]
+[ext_resource type="AudioStream" uid="uid://e9footsteps" path="res://audio/footstep_concrete.wav" id="3_step"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.42
+height = 1.85
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_visual"]
+radius = 0.4
+height = 1.8
+
+[node name="Player" type="CharacterBody3D" groups=["player", "damageable"]]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_pctrl")
+move_speed = 7.5
+jump_velocity = 5.2
+max_health = 100
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_visual")
+
+[node name="HeadPivot" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+
+[node name="Camera3D" type="Camera3D" parent="HeadPivot"]
+fov = 82.0
+current = true
+
+[node name="EquippedWeapon" parent="HeadPivot/Camera3D" instance=ExtResource("2_rifle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, -0.24, -0.55)
+
+[node name="FootstepAudio" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_step")
+volume_db = -4.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="HealthBar" type="ProgressBar" parent="HUD"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 240.0
+offset_bottom = 44.0
+value = 100.0
+
+[node name="RespawnTimer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
+
+[connection signal="timeout" from="RespawnTimer" to="." method="_on_respawn_timer_timeout"]
