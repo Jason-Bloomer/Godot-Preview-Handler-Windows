@@ -37,11 +37,3 @@ dotnet build GodotPreviewHandler.sln -c Release -p:Platform=x64
 ```
 
 Then run `scripts/Install.bat` (or `scripts/Install.ps1` in an elevated PowerShell).
-
----
-
-## Automatic GitHub Builds
-
-This repository includes `.github/workflows/build.yml`.
-- Every push to `main` / `master` automatically builds the x64 Preview Handler + Standalone Tester and uploads `GodotPreviewHandler-win-x64.zip` as a workflow artifact.
-- Pushing a version tag (e.g., `git tag v1.0.0 && git push origin v1.0.0`) automatically publishes a **GitHub Release** with the ready-to-install ZIP attached.
